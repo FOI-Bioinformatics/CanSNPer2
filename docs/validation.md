@@ -424,3 +424,55 @@ own lineage in a second round.
 typed with `brucella_genus` against 16M only, had reads at 169 and 171 of the 283 canSNPs and
 stopped one node above `BR.anthropi`. With `--local-references` and one local round each, both
 were called `BR.anthropi.1.1.1.1`, the call of the draft assembly of one of the two isolates.
+
+## Competing paths
+
+**Compared.** How often two or more confirmed paths end at the same depth, which leaves a sample
+`NA`, and whether the candidates differ in the number of derived canSNPs on their paths. The
+difference is what `--competing-margin` decides on (issue #91, see
+[method.md](method.md#choosing-between-competing-paths)).
+
+**Data.** All 937 *F. tularensis* genomes of the GTDB r232 species cluster and the 268 other
+Francisellaceae genomes of the same release, typed with the `francisella_tularensis` scheme of
+CanSNPer2-data master `d7493fd`, default settings (`--min-required-hits 3 --strictness 0.7`).
+The samples with competing paths were typed again with MUMmer4 and with `--competing-margin 1`.
+
+**Software.** CanSNPer2 master `50d5c2e` with the branch of #91, minimap2 2.31, MUMmer 4.0.1,
+Python 3.13.
+
+**Date.** 2026-11-30.
+
+**Results.** Of the 937 *F. tularensis* genomes, 742 were `clean`, 144 `review` and 51 `not
+called`; none of the 268 other Francisellaceae was called, and none of them had competing paths
+(a genome from outside the taxon has too few derived canSNPs for any path to be confirmed).
+Competing paths left 7 of the 937 `NA`:
+
+| candidates | genomes | derived canSNPs on each path |
+|---|---|---|
+| B.101 and B.251 | 5 | 12 and 12 |
+| B.185 and B.186 | 2 | 17 and 17 |
+
+In all 7 the candidates have the same number of derived canSNPs and no position without data, so
+no margin separates them. The 7 samples typed again with `--competing-margin 1` are `NA` as
+before, and so are they with MUMmer4, with and without the margin, which gives the same two
+candidate pairs with the same support. Both pairs are properties of the scheme, not of the
+alignment:
+
+- B.101 and B.251 are the same site, held twice in the scheme
+  ([CanSNPer2-data #53](https://github.com/FOI-Bioinformatics/CanSNPer2-data/issues/53)). Over
+  the 937 genomes they are both ancestral in 917 and both derived in 20, never one alone. Five of
+  the 20 are the samples above; the other 15 are called below B.251 (B.253 to B.258) with status
+  `review`, because B.101 is then a derived canSNP outside the path.
+- B.185 and B.186 are two different sites, and two sibling children of B.22. They are both
+  ancestral in 934 genomes and both derived in the 2 above. Of the six children of B.22 no other
+  is derived in any of the 937 genomes.
+
+The option changes nothing when it is off: 57 genomes (the first 50 of the set and the 7 above)
+typed with the branch and default settings gave 171 result files byte-identical to those of the
+run above, once the date of the run is normalized.
+
+**Open.** The case the option is written for, a candidate that falls behind because positions on
+its own branch have no alignment data, did not occur in this set: these assemblies have data at
+nearly every canSNP position. It is more likely with read samples at low depth, which this
+measurement does not cover. The option therefore stays off by default, and the two cases above
+are followed in the scheme repository rather than in the caller.
