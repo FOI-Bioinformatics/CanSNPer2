@@ -59,8 +59,8 @@ usage: cansnper2 type [-h] [-d DB] [-o DIR] [--save-tree] [--no-snp-files]
                       [--summary] [--node-labels FILE] [--ref-dir DIR]
                       [--allow-missing-references] [--workdir DIR]
                       [--min-required-hits N] [--strictness FRACTION]
-                      [--mask BASES] [--threads N] [--jobs N] [--keep-going]
-                      [--rerun]
+                      [--competing-margin N] [--mask BASES] [--threads N]
+                      [--jobs N] [--keep-going] [--rerun]
                       [--aligner {minimap2,mummer4,progressiveMauve}]
                       [--alignment-timeout MINUTES] [--aligner-path PATH]
                       [--skip-alignment] [--keep-temp] [--tmp-dir DIR]
@@ -119,6 +119,10 @@ Run options:
                         minimum fraction of the canSNPs on that path that must
                         be derived; the others may lack data (0-1) (default:
                         0.7)
+  --competing-margin N  when confirmed paths end at the same depth, call the
+                        one with at least this many more derived canSNPs than
+                        every other; the call is a review and names the
+                        others. 0 leaves such a sample not called (default: 0)
   --mask BASES          assemblies only: ignore canSNPs closer than this many
                         bases to the edge of an alignment block (default: 0)
   --threads N           threads per sample: for assemblies, the alignments of

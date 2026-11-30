@@ -367,15 +367,37 @@ Rule 4 applies only when the chain has more than one canSNP.
    depth are collected; the check stops at the first confirmed node that is shallower.
 4. If exactly one node is confirmed at that depth, it is the final SNP. Its support is
    called / canSNPs on its chain.
-5. If two or more nodes are confirmed at the same depth, none is chosen: the sample is `NA`, the
-   reason (in the log and in `summary.html`) names the competing paths, the result files give each
-   candidate with its support (`# Competing paths:`, `competing_paths` in the JSON), and the call
-   status is `not called`.
+5. If two or more nodes are confirmed at the same depth, none is chosen by default: the sample is
+   `NA`, the reason (in the log and in `summary.html`) names the competing paths, the result files
+   give each candidate with its support (`# Competing paths:`, `competing_paths` in the JSON), and
+   the call status is `not called`. With `--competing-margin N` the candidate with the most derived
+   canSNPs is called when it has at least N more of them than every other candidate; see
+   [Choosing between competing paths](#choosing-between-competing-paths) below.
 6. If no node is confirmed, the sample is `NA`.
 
 The SNP path of a called sample is the chain of the final SNP restricted to its derived
 canSNPs. Derived canSNPs outside that chain are not part of the path; they are kept in the
 result table and set the call status to `review`.
+
+### Choosing between competing paths
+
+Candidates confirmed at the same depth share their path above the node where they diverge, so a
+difference in derived canSNPs comes from below it. A candidate has fewer of them because
+positions on its own branch have no alignment data, which `--strictness` tolerates: the
+candidate with more derived canSNPs rests on more evidence. Two canSNPs that describe the same
+site give the same count, and no margin separates them.
+
+`--competing-margin N` (default 0) uses that difference. The candidate with the most derived
+canSNPs is called when it has at least N more of them than every other candidate; otherwise the
+sample stays `NA`, as with the default. A call made this way has status `review`, and its reason
+names the candidates it was chosen over. The `# Competing paths:` line and `competing_paths`
+list every candidate with its support, whether or not one was chosen, so the call can be checked.
+The margin is recorded in the `# Typing settings:` line when it is set, so a result made with it
+is not reused by a run without it.
+
+The option is off by default because the choice rests on which positions had data, not on a
+canSNP that tells the branches apart. Over the 937 *F. tularensis* genomes the measurement in
+[validation.md](validation.md) found how often the case occurs and with what margin.
 
 ### Worked example
 

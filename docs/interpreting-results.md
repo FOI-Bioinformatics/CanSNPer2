@@ -130,7 +130,9 @@ ones ancestral, blue ones an other base.
   names the candidates and the number of derived canSNPs on each path ("Two or more confirmed
   SNP paths compete at the same depth: ..."). The candidates and their support are also given in
   the `# Competing paths:` line of `<sample>_snps.txt` and in `competing_paths` of
-  `samples/<sample>.json`. Look at the sample in the tree.
+  `samples/<sample>.json`. Look at the sample in the tree. With `--competing-margin N` a
+  candidate with at least N more derived canSNPs than every other one is called instead, as a
+  `review`; see [method.md](method.md#choosing-between-competing-paths).
 
 `cansnper2 type` exits with status 1 when no sample of the run was typed. Lowering
 `--min-required-hits` or `--strictness` gives calls on less evidence; when it is done, record

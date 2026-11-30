@@ -31,6 +31,9 @@ Git history.
   content table.
 - A sample left `NA` by confirmed paths at the same depth gets a `# Competing paths:` line in
   `<sample>_snps.txt` and `competing_paths` in its JSON, with each candidate and its support.
+- `--competing-margin N` calls the candidate with at least N more derived canSNPs than every other
+  confirmed path at the same depth, with status `review` and the rejected candidates in the reason.
+  The default 0 leaves such a sample `NA`, as before, so no call changes unless the option is set.
 - `db export --format vcf` writes the canSNPs as sites-only VCF files, one per reference genome,
   with the reference base read from `--ref-dir`.
 - `--jobs N` types N samples at the same time; the results and their order are those of one job.

@@ -164,6 +164,7 @@ def run_document(info, reports, sample_files, counts):
         "min_required_hits": info.get("min_required_hits"),
         "strictness": info.get("strictness"),
         "mask": info.get("mask"),
+        "competing_margin": info.get("competing_margin") or 0,
         "aligner": info.get("aligner"),
     }
     read_settings = [fields(line) for line in info.get("read_settings") or []]

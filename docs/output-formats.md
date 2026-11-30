@@ -92,7 +92,7 @@ After the table follow lines that start with `# `, so that a reader that skips c
 |---|---|
 | `# SNP path:` | The SNP path, `;`-separated, from the root to the final SNP. For a sample that was not called, all derived canSNPs, or `NA`. |
 | `# Final SNP:` | The final SNP, `found/depth:` and `found/expected:`. `found` is the number of derived canSNPs on the path; `depth` is the depth of the final node in the tree (the number of nodes from the top of the tree to it, both included, label nodes counted); `found/expected` is the support. `# Final SNP: NA` for a sample that was not called. See the note below the table. |
-| `# Competing paths:` | Only for a sample left `NA` because two or more confirmed paths ended at the same depth: each candidate node with its `found/expected:`, `;`-separated, for example `# Competing paths: B.1 found/expected: 2/2; B.2 found/expected: 2/2`. |
+| `# Competing paths:` | Only for a sample whose confirmed paths ended at the same depth, whether it was left `NA` or one of them was called with `--competing-margin`: each candidate node with its `found/expected:`, `;`-separated, for example `# Competing paths: B.1 found/expected: 2/2; B.2 found/expected: 2/2`. |
 | `# Reads:` | Read samples only; see [Reads line](#reads-line). |
 | `# Query file:` | Absolute path of the query file (both files of a read pair, space-separated) and `sha256:` of the query. For a read pair this is the sha256 of the two file sha256 values joined by a space. |
 | `# Typing settings:` | `database sha256:` of the database file and the settings that change a call; see [Typing settings line](#typing-settings-line). |
@@ -140,7 +140,8 @@ B.36	OSU18	CP000437.1	557870	N/A	N/A	G	T	N/A
 ### Typing settings line
 
 The `# Typing settings:` line holds `database sha256:<sha256>`, `min_required_hits`, `strictness`
-and `mask`. For assemblies it adds `aligner`; for read samples it adds `platform`, `min_depth`, `min_allele_fraction`, `min_mapq`,
+and `mask`, and `competing_margin` when `--competing-margin` is set (it is left out when it is 0,
+so results of earlier runs are still reused). For assemblies it adds `aligner`; for read samples it adds `platform`, `min_depth`, `min_allele_fraction`, `min_mapq`,
 `min_baseq` and `max_reads` (the values used, whether given or taken from the platform defaults;
 `max_reads=0` means that all reads were mapped), and with
 `--local-references` also `local_references=on` and `local_rounds`.
@@ -298,7 +299,7 @@ the run that typed it.
 | `reasons` | the reasons for `review` or `not called`, as in `summary.html` |
 | `path_no_data`, `edge_flagged` | canSNPs on the path without data, and derived canSNPs flagged `edge` |
 | `derived_cansnps`, `no_data_cansnps` | all derived canSNPs, and the canSNPs without data |
-| `competing_paths` | for a sample left `NA` by confirmed paths at the same depth: each candidate `node` with its `support` and the canSNPs on its path without data (`path_no_data`); empty otherwise |
+| `competing_paths` | for a sample whose confirmed paths ended at the same depth: each candidate `node` with its `support` and the canSNPs on its path without data (`path_no_data`); the candidate that `--competing-margin` chose, when one was, is the `final_snp`; empty otherwise |
 | `site_states` | the state of each canSNP: `derived`, `ancestral`, `other_base` or `no_data` |
 | `reads` | the `# Reads:` line as keys and values; `null` for an assembly |
 | `settings` | the `# Typing settings:` line as keys and values |
@@ -333,7 +334,7 @@ Excerpt (lists shortened):
 
 Written in `--outdir` for every run with a sample, also with `--no-snp-files`. It holds
 `format` (`cansnper2-run`), `format_version`, `cansnper2_version`, `date`, `database` (as above),
-`settings` (`min_required_hits`, `strictness`, `mask`, `aligner`), `read_settings` (one entry
+`settings` (`min_required_hits`, `strictness`, `mask`, `competing_margin`, `aligner`), `read_settings` (one entry
 per read platform of the run, as the `# Read settings:` lines of `snps_summary.txt`), `counts`
 (the number of `samples`, of each status `clean`, `review`, `not called` and `failed`, and
 `reused`, the number of samples whose result was taken from an earlier run, whatever their
