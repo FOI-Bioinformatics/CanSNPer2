@@ -5,7 +5,7 @@ This file lists the changes of each CanSNPer2 release that affect users. The for
 `CanSNPer2/__init__.py`; releases with a Git tag are marked. Older changes are recorded in the
 Git history.
 
-## [2.6.0] - not yet released
+## [2.6.0] - 2026-11-30 (tag v2.6.0)
 
 ### Added
 
@@ -166,6 +166,6 @@ Git history.
 - The tree is drawn as a self-contained HTML page; the ete3 dependency was removed, and Python
   3.13 and 3.14 are supported.
 
-[2.6.0]: https://github.com/FOI-Bioinformatics/CanSNPer2/compare/v2.4.0...master
+[2.6.0]: https://github.com/FOI-Bioinformatics/CanSNPer2/compare/v2.4.0...v2.6.0
 [2.4.0]: https://github.com/FOI-Bioinformatics/CanSNPer2/compare/v2.2.0...v2.4.0
 [2.2.0]: https://github.com/FOI-Bioinformatics/CanSNPer2/releases/tag/v2.2.0
