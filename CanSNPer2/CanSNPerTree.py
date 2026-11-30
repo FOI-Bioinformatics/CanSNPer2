@@ -209,6 +209,13 @@ def build_parser():
         help="Ignore SNPs closer than this many bases to the edge of an alignment (default 0, off)",
     )
     run_options.add_argument(
+        "--competing_margin",
+        type=non_negative_int,
+        default=0,
+        help="When confirmed paths end at the same depth, call the one with at least this many more"
+        " derived SNPs than every other; the call is a review and names the others (default 0, no call)",
+    )
+    run_options.add_argument(
         "--keep_going", action="store_true", help="If Error occurs, continue with the rest of samples"
     )
     run_options.add_argument(
@@ -499,6 +506,7 @@ def build_run(args, logger):
             summary=args.summary,
             annotations=args.annotations,
             strictness=args.strictness,
+            competing_margin=args.competing_margin,
             platform=args.platform,
             samplesheet=args.samplesheet,
             min_depth=args.min_depth,

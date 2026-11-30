@@ -199,6 +199,15 @@ def add_type_subparser(subparsers):
         "the others may lack data (0-1)",
     )
     run.add_argument(
+        "--competing-margin",
+        dest="competing_margin",
+        metavar="N",
+        type=typing_command.non_negative_int,
+        help="when confirmed paths end at the same depth, call the one with at least this "
+        "many more derived canSNPs than every other; the call is a review and names the "
+        "others. 0 leaves such a sample not called (default: 0)",
+    )
+    run.add_argument(
         "--mask",
         metavar="BASES",
         type=typing_command.non_negative_int,
@@ -287,6 +296,7 @@ def add_type_subparser(subparsers):
         min_required_hits=3,
         strictness=0.7,
         mask=0,
+        competing_margin=0,
         keep_going=False,
         rerun=False,
         aligner=DEFAULT_ALIGNER,

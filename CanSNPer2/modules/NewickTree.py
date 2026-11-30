@@ -1125,7 +1125,15 @@ class NewickTree(object):
 
     """
 
-    def __init__(self, database, name="newick", outdir="./", min_required_hits=3, strictness=0.7):
+    def __init__(
+        self,
+        database,
+        name="newick",
+        outdir="./",
+        min_required_hits=3,
+        strictness=0.7,
+        competing_margin=0,
+    ):
         super(NewickTree, self).__init__()
         self.database = CanSNPdbFunctions(database)  ## Initiate database connection with CanSNPdbFunctions
         self.database_path = database
@@ -1137,6 +1145,10 @@ class NewickTree(object):
         self.min_required_hits = min_required_hits
         self.strictness = strictness
         self.competing = []  ## the confirmed paths of the last call that competed at the same depth (#91)
+        """how many derived canSNPs the best of those paths must have over every other one for it
+			to be chosen; 0 leaves the sample NA, as before (#91)"""
+        self.competing_margin = competing_margin
+        self.chosen = None  ## the node chosen from competing paths, None when none was
         ## Build the newick tree
         self.newickTree = str(self.build_tree())
         ## Tree colors
@@ -1527,6 +1539,23 @@ class NewickTree(object):
             "path": path_details(path, snp_info, snplist),
         }
 
+    def _choose_competing(self, candidates):
+        """The candidate to call when confirmed paths end at the same depth: the one with the most
+        derived canSNPs, and only when it has at least competing_margin more of them than every
+        other candidate (issue #91). Returns None without that margin, and the sample stays NA,
+        which is what happens with the default margin of 0.
+        Candidates at the same depth share the part of their path above the node where they
+        diverge, so a difference in derived canSNPs comes from below it: a candidate falls behind
+        because positions on its own branch have no alignment data, which --strictness tolerates.
+        Two canSNPs that describe the same site therefore give the same count and no margin
+        separates them, which is the case this rule has to leave alone."""
+        if not self.competing_margin or len(candidates) < 2:
+            return None
+        order = sorted(candidates, key=lambda c: (-c[2], c[1]))
+        if order[0][2] - order[1][2] < self.competing_margin:
+            return None
+        return order[0]
+
     def _final_call(self, entries, snplist, called_snps, no_data_info):
         """The final SNP call of the sample from the colored tree entries (see draw_tree)"""
         dlist = []
@@ -1586,8 +1615,18 @@ class NewickTree(object):
                     else:  ## a shallower confirmed path cannot beat the deepest confirmed one
                         break
                 dlist = sorted(dlist, key=lambda l: l[0], reverse=False)
-                if len(candidates) == 1:
-                    dist, tsnp, count, on_chain, missing = candidates[0]
+                if len(candidates) > 1:
+                    """the candidates are reported whether or not one of them is chosen (#91)"""
+                    self.competing = sorted(
+                        (
+                            {"node": c[1], "found": c[2], "expected": c[3], "no_data": list(c[4])}
+                            for c in candidates
+                        ),
+                        key=lambda c: c["node"],
+                    )
+                chosen = self._choose_competing(candidates)
+                if len(candidates) == 1 or chosen:
+                    dist, tsnp, count, on_chain, missing = chosen or candidates[0]
                     """on_chain and missing are appended for the results dashboard: a call that
 						needed the strictness tolerance over positions without data must stand
 						out for manual review; the sixth item is the SNP chain from the root to the final SNP;
@@ -1608,16 +1647,27 @@ class NewickTree(object):
                         msg += ", {k} without alignment data: {ids}".format(
                             k=len(missing), ids=", ".join(missing)
                         )
-                    logger.info(msg)
+                    if chosen:
+                        """the call was chosen between confirmed paths at the same depth, so the
+							paths it was chosen over belong in the message as well (#91)"""
+                        self.chosen = tsnp
+                        rejected = [c for c in candidates if c[1] != tsnp]
+                        msg += (
+                            "; chose it over {k} other confirmed path(s) at the same depth with fewer "
+                            "derived SNPs (--competing-margin {margin}): {paths}"
+                        ).format(
+                            k=len(rejected),
+                            margin=self.competing_margin,
+                            paths=", ".join(
+                                "{snp} ({n} SNPs)".format(snp=c[1], n=c[2])
+                                for c in sorted(rejected, key=lambda c: (-c[2], c[1]))
+                            ),
+                        )
+                        logger.warning(msg)
+                    else:
+                        logger.info(msg)
                 elif len(candidates) > 1:
                     paths = ", ".join(["{snp} ({n} SNPs)".format(snp=c[1], n=c[2]) for c in candidates])
-                    self.competing = sorted(
-                        (
-                            {"node": c[1], "found": c[2], "expected": c[3], "no_data": list(c[4])}
-                            for c in candidates
-                        ),
-                        key=lambda c: c["node"],
-                    )
                     msg = "Two or more confirmed SNP paths compete at the same depth: {paths}; no final SNP is chosen, see the tree of the sample in summary.html".format(
                         paths=paths
                     )

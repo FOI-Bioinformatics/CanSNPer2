@@ -307,6 +307,9 @@ class CanSNPer2(object):
         self.database = database
         self.min_required_hits = kwargs.get("min_required_hits", 3)
         self.strictness = kwargs.get("strictness", 0.7)
+        """how many derived canSNPs the best of several confirmed paths at the same depth must
+			have over every other one for it to be called; 0 leaves the sample NA (#91)"""
+        self.competing_margin = kwargs.get("competing_margin", 0)
         self.rerun = kwargs.get("rerun", False)
 
         """what each sample ended up as, so the command can tell a typed run from an
@@ -1187,7 +1190,12 @@ class CanSNPer2(object):
         if save_tree and not os.path.isdir(outdir):
             os.makedirs(outdir, exist_ok=True)
         newickTree = NewickTree(
-            self.database, name, outdir, min_required_hits=min_required_hits, strictness=strictness
+            self.database,
+            name,
+            outdir,
+            min_required_hits=min_required_hits,
+            strictness=strictness,
+            competing_margin=self.competing_margin,
         )
         try:
             final_snp = newickTree.draw_tree(
@@ -2015,6 +2023,11 @@ class CanSNPer2(object):
         line = "Typing settings: database sha256:{sha} min_required_hits={hits} strictness={strict} mask={mask}".format(
             sha=self._database_sha256, hits=self.min_required_hits, strict=self.strictness, mask=self.mask
         )
+        if self.competing_margin:
+            """a chosen path is a call that the default settings leave NA, so a result made
+				with it must not be reused for a run without it; the word is left out when the
+				option is off, so that results of earlier runs are still reused (#91)"""
+            line += " competing_margin={margin}".format(margin=self.competing_margin)
         if not isinstance(self.aligner, ReadMapper):
             """the aligner changes the alignments and so the call: a result made with another
 				aligner was reused without a word (minimap2 became the default in 2.6.0)"""
@@ -2045,6 +2058,7 @@ class CanSNPer2(object):
                     "min_required_hits": self.min_required_hits,
                     "strictness": self.strictness,
                     "mask": self.mask,
+                    "competing_margin": self.competing_margin,
                     "save_tree": bool(self.save_tree),
                     "snp_files": bool(self.export),
                 }
@@ -2828,6 +2842,18 @@ class CanSNPer2(object):
         if SNP == "NA":
             severity = "not called"
             reasons.append(call.message)
+        if call.competing and SNP != "NA":
+            """the call was chosen between confirmed paths that ended at the same depth
+				(--competing-margin, #91): without the option the sample would be NA, so the paths
+				it was chosen over are the first thing to look at"""
+            if severity == "clean":
+                severity = "review"
+            rejected = [path["node"] for path in call.competing if path["node"] != SNP]
+            reasons.append(
+                "chosen between {k} competing paths at the same depth: {ids} had fewer derived canSNPs on the path; the Competing paths line of the result file gives the support of each".format(
+                    k=len(call.competing), ids=", ".join(rejected)
+                )
+            )
         if path_missing:
             if severity == "clean":
                 severity = "review"

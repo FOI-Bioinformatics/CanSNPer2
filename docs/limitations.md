@@ -106,5 +106,6 @@ record the aligner with each result.
 ### Scheme limits
 
 The tree walk does not choose between two paths confirmed at the same depth; such a sample is
-`NA`. Untyped (alternative) canSNPs of a node are stored in the database but are not read for
-typing.
+`NA` unless `--competing-margin` is set, and that option decides on which positions had data
+rather than on a canSNP that tells the branches apart. Untyped (alternative) canSNPs of a node
+are stored in the database but are not read for typing.
