@@ -334,7 +334,7 @@ Excerpt (lists shortened):
 
 Written in `--outdir` for every run with a sample, also with `--no-snp-files`. It holds
 `format` (`cansnper2-run`), `format_version`, `cansnper2_version`, `date`, `database` (as above),
-`settings` (`min_required_hits`, `strictness`, `mask`, `aligner`), `read_settings` (one entry
+`settings` (`min_required_hits`, `strictness`, `mask`, `competing_margin`, `aligner`), `read_settings` (one entry
 per read platform of the run, as the `# Read settings:` lines of `snps_summary.txt`), `counts`
 (the number of `samples`, of each status `clean`, `review`, `not called` and `failed`, and
 `reused`, the number of samples whose result was taken from an earlier run, whatever their

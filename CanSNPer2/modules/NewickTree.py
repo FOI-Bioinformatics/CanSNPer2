@@ -172,11 +172,14 @@ def provenance_lines(info):
     if info.get("aligner"):
         lines.append("Aligner: {a}".format(a=info["aligner"]))
     if "min_required_hits" in info:
-        lines.append(
-            "Typing settings: min_required_hits={hits} strictness={strict} mask={mask}".format(
-                hits=info["min_required_hits"], strict=info.get("strictness"), mask=info.get("mask")
-            )
+        line = "Typing settings: min_required_hits={hits} strictness={strict} mask={mask}".format(
+            hits=info["min_required_hits"], strict=info.get("strictness"), mask=info.get("mask")
         )
+        if info.get("competing_margin"):
+            """the margin is named only when it is set, as in the settings line of the
+			result files (#91)"""
+            line += " competing_margin={margin}".format(margin=info["competing_margin"])
+        lines.append(line)
     for settings in info.get("read_settings") or []:
         lines.append("Read settings: {s}".format(s=settings))
     if info.get("notice"):

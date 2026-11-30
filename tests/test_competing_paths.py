@@ -221,6 +221,21 @@ def test_the_settings_line_records_the_margin_only_when_it_is_set(tmp_path):
     assert not [line for line in notes if "competing_margin" in line]
 
 
+def test_the_run_records_the_margin_in_the_summary_and_in_run_json(tmp_path):
+    """the run header of snps_summary.txt names it when it is set, and run.json always gives it,
+    so a result can be told from one made without the option"""
+    obj = typed(tmp_path / "with", no_data=["R.1"], competing_margin=1, summary=True)
+    header = [line.rstrip("\n") for line in open(os.path.join(obj.outdir, "snps_summary.txt"))]
+    assert [line for line in header if "Typing settings:" in line and "competing_margin=1" in line]
+    with open(os.path.join(obj.outdir, "run.json")) as handle:
+        assert json.load(handle)["settings"]["competing_margin"] == 1
+    obj = typed(tmp_path / "without", no_data=["R.1"], summary=True)
+    header = [line.rstrip("\n") for line in open(os.path.join(obj.outdir, "snps_summary.txt"))]
+    assert not [line for line in header if "competing_margin" in line]
+    with open(os.path.join(obj.outdir, "run.json")) as handle:
+        assert json.load(handle)["settings"]["competing_margin"] == 0
+
+
 def test_a_chosen_result_is_not_reused_by_a_run_without_the_option(tmp_path):
     """the chosen call depends on the option, so the settings of the result file differ and the
     reuse check refuses the result instead of reporting a call the run would not make"""

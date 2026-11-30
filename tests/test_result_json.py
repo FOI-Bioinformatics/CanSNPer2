@@ -103,6 +103,7 @@ def test_run_json_lists_every_sample_with_the_failed_one(tmp_path):
         "min_required_hits": 2,
         "strictness": 0.7,
         "mask": 0,
+        "competing_margin": 0,
         "aligner": obj.aligner.name,
     }
     assert document["read_settings"] == []
