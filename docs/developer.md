@@ -199,8 +199,12 @@ and a test that runs the program, skipped when the program is not installed.
    its date, and update `version` and `date-released` in `CITATION.cff`.
 3. Regenerate `docs/cli.md` with Python 3.13 and run the test suite.
 4. Merge into `master` and check that continuous integration passes.
-5. Tag the release as `vX.Y.Z` (for example `v2.6.0`) and push the tag.
-6. Update the Bioconda recipe in
-   [bioconda-recipes](https://github.com/bioconda/bioconda-recipes) (`recipes/cansnper2/meta.yaml`):
-   the version, the SHA-256 of the GitHub archive of the tag, and, when they change, the entry
-   point (`cansnper2=CanSNPer2.cli:main` since 2.6.0) and the test commands.
+5. Tag the release as `vX.Y.Z` (for example `v2.6.0`), push the tag and publish it as a release on
+   GitHub.
+6. The Bioconda bot follows the releases of this repository and opens a pull request on
+   [bioconda-recipes](https://github.com/bioconda/bioconda-recipes) that raises the version and
+   the SHA-256 in `recipes/cansnper2/meta.yaml`. Anything else in the recipe has to be changed by
+   a pull request of its own: the entry point (`cansnper2=CanSNPer2.cli:main` since 2.6.0, in
+   place of the four commands of 2.4.0), the test commands, the run requirements (`minimap2` and
+   `samtools` for read typing, `mummer4` and `progressivemauve` for the other aligners) and the
+   license (`GPL-3.0-or-later`). Check the recipe after a release that changes any of them.
